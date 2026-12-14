@@ -25,9 +25,18 @@ jobs:
           pip install -r PatternsAndBDD-main-main/requirements.txt
 
       - name: Start FastAPI server
+        working-directory: PatternsAndBDD-main-main
         run: |
-          python -m uvicorn main:app --host 127.0.0.1 --port 8000 &
-          sleep 5
+          nohup python -m uvicorn main:app --host 127.0.0.1 --port 8000 > server.log 2>&1 &
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8000/notes > /dev/null; then
+              echo "FastAPI запущен"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat server.log
+          exit 1
 
       - name: Run tests
         working-directory: PatternsAndBDD-main-main
